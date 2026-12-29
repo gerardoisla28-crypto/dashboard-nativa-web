@@ -1,8 +1,8 @@
 # Siempre por conexion segura
 <IfModule mod_rewrite.c>
 RewriteEngine On
-RewriteCond %{HTTPS} !=on
-RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+# Apache esta detras de nginx: %{HTTPS} nunca vale "on", se usa la cabecera del proxy
+RewriteCond %{HTTP:X-Forwarded-Proto} =http
 RewriteCond %{REQUEST_URI} !^/\.well-known/
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 </IfModule>
