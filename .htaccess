@@ -1,0 +1,27 @@
+# Siempre por conexion segura
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+# No mostrar la lista de archivos de la carpeta
+<IfModule mod_autoindex.c>
+Options -Indexes
+</IfModule>
+
+<IfModule mod_headers.c>
+# Al subir una version nueva, se ve de inmediato
+Header set Cache-Control "no-cache"
+# Fuera de los buscadores, y sin que otra pagina pueda incrustarla
+Header set X-Robots-Tag "noindex, nofollow"
+Header set X-Frame-Options "DENY"
+Header set X-Content-Type-Options "nosniff"
+</IfModule>
+
+# WePanel clona el repositorio en esta carpeta: no mostrar los archivos de git
+<IfModule mod_alias.c>
+RedirectMatch 404 /\.git
+</IfModule>
