@@ -290,8 +290,10 @@ function bolsas(){const BP=pesadas();let ex=0,tot=0;for(const n of[1,2]){const v
   v.innerHTML=o;v.onpointermove=e=>{const r=v.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let z=Q[0],d=1/0;for(const q of Q){const k=Math.hypot(X(q.t)-x,Y(q.w)-y);if(k<d){d=k;z=q}}set('bx'+n,`${H(z.t)}: ${NF(z.w,dg)} kg`)};v.onpointerleave=()=>set('bx'+n,base)}
  set('bt','Peso de cada bolsa'+(tot?`: ${NF(Math.abs(ex),1)} kg ${ex>=0?'extra':'de menos'} en el día`:''))}
 /* lo que habia mas lo que entro, contra lo que salio mas lo que quedo */
+/* kilos sumados en el dia por un contador del PLC. El recibido va en vivo y puede bajar unos kilos: eso se resta. Solo es reinicio si cae a menos de la mitad y no vuelve en 10 min */
+function suma(k){let a=+R[0][k]||0,t=0;for(let i=1;i<R.length;i++){const b=+R[i][k]||0;if(b<a/2&&a-b>20){let v=false;for(let j=i+1;j<R.length&&R[j].t-R[i].t<=6e5;j++)if((+R[j][k]||0)>=a*.9){v=true;break}if(v)continue;t+=b}else t+=b-a;a=b}return Math.max(0,t)}
 function balance(){if(R.length<2){set('lt0','Balance de producto');set('ls0','No hay datos en la web este día.');$('lb0').innerHTML='';return}
- const a=R[0],z=R[R.length-1],pr=r=>r.mezcladora+r.tolva_1+r.tolva_2,ini=pr(a),fin=pr(z);let rec=0,env=0;for(let i=1;i<R.length;i++){const p=R[i-1],r=R[i];rec+=sube(p.kg_recibidos||0,r.kg_recibidos||0);env+=sube(p.kg_hoy_1,r.kg_hoy_1)+sube(p.kg_hoy_2,r.kg_hoy_2)+sube(p.kg_hoy_auto||0,r.kg_hoy_auto||0)}
+ const a=R[0],z=R[R.length-1],pr=r=>r.mezcladora+r.tolva_1+r.tolva_2,ini=pr(a),fin=pr(z);const rec=suma('kg_recibidos'),env=suma('kg_hoy_1')+suma('kg_hoy_2')+suma('kg_hoy_auto');
  const dis=ini+rec,dif=dis-env-fin,pc=dis>0?Math.abs(dif)/dis*100:0,T2=Math.max(1,dis,env+fin),ok=pc<1||Math.abs(dif)<5,sg=(k,c,t)=>k>0?`<span style="width:${k/T2*100}%;background:${c}">${k/T2>(t.length>5?.22:.07)?t:''}</span>`:'';
  set('lt0',ok?'El producto cuadra':dif>0?`Faltan unos ${NF(dif)} kg por explicar`:`Hay unos ${NF(-dif)} kg de más por explicar`);
  set('ls0',`Lo que había más lo que entró, contra lo que salió en bolsas más lo que quedó, de ${H(a.t)} a ${H(z.t)}. La diferencia es ${NF(pc,1)} % del producto.`+(dia===hoyS()?' Mientras la planta trabaja puede variar unos kilos, por el producto que va en la cañería.':''));
